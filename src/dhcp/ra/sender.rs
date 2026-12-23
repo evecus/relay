@@ -647,7 +647,8 @@ impl RaSocket {
         hdr.msg_iov = &mut iov;
         hdr.msg_iovlen = 1;
         hdr.msg_control = cmsg_buf.as_mut_ptr() as *mut libc::c_void;
-        hdr.msg_controllen = unsafe { libc::CMSG_SPACE(std::mem::size_of::<libc::in6_pktinfo>() as u32) as usize };
+        hdr.msg_controllen =
+            unsafe { libc::CMSG_SPACE(std::mem::size_of::<libc::in6_pktinfo>() as _) as _ };
 
         unsafe {
             let cmsg = libc::CMSG_FIRSTHDR(&hdr);
@@ -656,7 +657,7 @@ impl RaSocket {
             }
             (*cmsg).cmsg_level = libc::IPPROTO_IPV6;
             (*cmsg).cmsg_type = libc::IPV6_PKTINFO;
-            (*cmsg).cmsg_len = libc::CMSG_LEN(std::mem::size_of::<libc::in6_pktinfo>() as u32) as _;
+            (*cmsg).cmsg_len = libc::CMSG_LEN(std::mem::size_of::<libc::in6_pktinfo>() as _) as _;
             std::ptr::copy_nonoverlapping(
                 &pktinfo as *const libc::in6_pktinfo as *const u8,
                 libc::CMSG_DATA(cmsg),

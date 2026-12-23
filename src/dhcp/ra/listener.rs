@@ -162,7 +162,7 @@ fn recv_icmpv6(fd: libc::c_int) -> RecvResult {
     msg.msg_iov = &mut iov;
     msg.msg_iovlen = 1;
     msg.msg_control = cmsg_buf.as_mut_ptr() as *mut libc::c_void;
-    msg.msg_controllen = std::mem::size_of_val(&cmsg_buf);
+    msg.msg_controllen = std::mem::size_of_val(&cmsg_buf) as _;
 
     let n = unsafe { libc::recvmsg(fd, &mut msg, 0) };
     if n < 0 {
@@ -439,7 +439,7 @@ fn extract_hoplimit(msg: &libc::msghdr) -> Option<libc::c_int> {
         unsafe {
             if (*cmsg).cmsg_level == libc::IPPROTO_IPV6
                 && (*cmsg).cmsg_type == libc::IPV6_HOPLIMIT
-                && (*cmsg).cmsg_len >= libc::CMSG_LEN(4) as usize
+                && (*cmsg).cmsg_len >= libc::CMSG_LEN(4) as _
             {
                 return Some(*(libc::CMSG_DATA(cmsg) as *const libc::c_int));
             }
