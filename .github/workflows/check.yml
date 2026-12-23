@@ -1,4 +1,4 @@
-name: Check & Clippy
+name: Clippy
 
 on:
   workflow_dispatch:
